@@ -19,7 +19,12 @@ if __name__ == '__main__':
             while ang == ang and time.time() < end and abs((n.state['raw'] * 7 * 57.29578 - ang + 180) % 360 - 180) > 8: time.sleep(.003)
             n.rest(); time.sleep(.3); at = n.state['raw'] * 7 * 57.29578 % 360
             for lv in levels:
-                th = threading.Thread(target=n.tone, args=(F, lv, 1.0)); th.start(); time.sleep(.5); s.arm(); th.join(); d = s.fetch(); p = f'{out}/a{ang:.0f}_l{lv * 100:.0f}.npz'
+                def take():
+                    th = threading.Thread(target=n.tone, args=(F, lv, 1.0)); th.start(); time.sleep(.5)
+                    try: s.arm()
+                    finally: th.join()
+                    return s.fetch()
+                d = s.again(take); p = f'{out}/a{ang:.0f}_l{lv * 100:.0f}.npz'
                 np.savez_compressed(p, t0=d['t'][0], dt=d['t'][1] - d['t'][0], mv=np.stack([d[c] * 1000 for c in s.chans]).round().astype(np.int16))
                 r = analyse(p); print(f'角度 {at:5.0f}°  音量 {lv * 100:3.0f} %  電圧 {r[0]:.3f} V ひずみ {r[1]:5.1f} %   A相電流 {r[2]:6.1f} mA ひずみ {r[3]:5.1f} %  途切れ {n.room and n.room[1]}', flush=True)
     finally: n.close(); s.w(':RUN')

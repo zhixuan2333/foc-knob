@@ -34,17 +34,23 @@ def main(out, names):
         for name in names or SCENES:
             title, prep, tdiv, trig, event = SCENES[name]
             s.setup(CH, tdiv, '1M', trig)
-            if prep: prep(k)
-            seen = []
-            def go():
-                seen.append(dict(k.state)); s.arm(event and (lambda: event(k))); time.sleep(s.span / 2 + .1); seen.append(dict(k.state))
-            if name == 'sound':
-                # 送り続けながら撮る
-                import threading
-                th = threading.Thread(target=k.tone, args=(440, .3, 1.6)); th.start(); time.sleep(.6); go(); th.join()
-            else: go()
-            if name != 'off': k.rest()
-            d = s.fetch()
+            def take():
+                seen = []
+                def go():
+                    seen.append(dict(k.state)); s.arm(event and (lambda: event(k))); time.sleep(s.span / 2 + .1); seen.append(dict(k.state))
+                try:
+                    if prep: prep(k)
+                    if name == 'sound':
+                        # 送り続けながら撮る
+                        import threading
+                        th = threading.Thread(target=k.tone, args=(440, .3, 1.6)); th.start(); time.sleep(.6)
+                        try: go()
+                        finally: th.join()
+                    else: go()
+                finally:
+                    if name != 'off': k.rest()  # オシロが落ちても、モーターは止めてから待つ
+                return seen, s.fetch()
+            seen, d = s.again(take)
             np.savez_compressed(f'{out}/{name}.npz', t0=d['t'][0], dt=d['t'][1] - d['t'][0], mv=np.stack([d[c] * 1000 for c in s.chans]).round().astype(np.int16))
             meta[name] = dict(title=title, states=seen, logs=list(k.logs)); k.logs.clear()
             print(name, 'V', [f'{d[c].min():.1f}..{d[c].max():.1f} 平均{d[c].mean():.2f}' for c in s.chans], '速さ', [round(x['velocity'], 1) for x in seen], meta[name]['logs'], flush=True)
