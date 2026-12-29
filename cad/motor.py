@@ -4,7 +4,7 @@ from build123d import (Axis, Box, Color, Compound, Cylinder, Pos, Rot,
                        RectangleRounded, chamfer, fillet, extrude, export_step)
 from motor_stand import UP
 
-OD, HEIGHT = 34, 15             # MiToot seller, README, nominal mass 41.5 g
+OD, HEIGHT = 34, 15             # MiToot seller, docs/HARDWARE.md, nominal mass 41.5 g
 CORE_D, CORE_H = 28, 4          # seller, stator laminations
 # The seller lists 16/19. Scaling the user's underside photo by OD gives
 # 18.85/18.74. Use the nearest nominal 19/19 until measured with calipers.

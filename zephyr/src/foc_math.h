@@ -8,7 +8,7 @@
 constexpr float V_LIMIT = 5.8f;
 constexpr float V_START = 5.0f;
 
-constexpr float MOTOR_KE = 0.056f;  // volts per rad/s, measured (README.md)
+constexpr float MOTOR_KE = 0.056f;  // volts per rad/s, measured (docs/HARDWARE.md)
 
 constexpr float PI_F = 3.14159265f;
 constexpr float DEG = PI_F / 180.0f;

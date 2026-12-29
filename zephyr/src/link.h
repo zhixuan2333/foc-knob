@@ -17,7 +17,7 @@ constexpr uint8_t HARDWARE_FOC_KNOB = 2;  // Info.hardware
 // The engine calculates in parts of the most the motor may get.
 constexpr float VOLTS_FULL = V_LIMIT;
 
-// What was measured on the MiToot 2804 (README.md), in the engine's units.
+// What was measured on the MiToot 2804 (docs/HARDWARE.md), in the engine's units.
 inline void setMotor(dd::Engine &e) {
   e.setGlobal(dd::G_TORQUE_LIMIT, V_START / V_LIMIT);
   e.setGlobal(dd::G_ROTOR_INERTIA, 1.0f / (660.0f * VOLTS_FULL));

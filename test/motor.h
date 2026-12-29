@@ -9,7 +9,7 @@
 #include "foc_math.h"
 
 struct Motor {
-  // ke, friction and inertia measured on 2026-12-28 (README.md), R is the shop's value + the driver.
+  // ke, friction and inertia measured on 2026-12-28 (docs/HARDWARE.md), R is the shop's value + the driver.
   double R = 6.33, L = 2e-3, ke = 0.056, J = 2e-5, viscous = 2e-6, friction = 6e-3;
   double cogging = 2.5e-3;  // guess, 84 steps in one turn
   int sensorDir = 1;

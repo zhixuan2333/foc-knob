@@ -1,8 +1,9 @@
 # 資料
 
 - [PROTOCOL.md](PROTOCOL.md): 画面とボードの取り決め
+- [HARDWARE.md](HARDWARE.md): 部品の仕様と測定値
 
-次の資料は他社の著作物なので、リポジトリに入れていない。README や `cad/motor.py` に出てくる名前はこれを指す。
+次の資料は他社の著作物なので、リポジトリに入れていない。HARDWARE.md、`cad/README.md`、`cad/motor.py` に出てくる名前はこれを指す。
 
 | ファイル | 中身 | 入手先 |
 |---|---|---|
