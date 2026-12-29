@@ -1,0 +1,23 @@
+Full speed test, about 25 s. Any key or the blue button stops it.
+V=3.00 lead=0 rpm=446 (431..456) loops=1424 slowest=339us dropped=3 rejected=0 lost=0 vbus=12.2 temp=24
+V=5.80 lead=0 rpm=908 (883..917) loops=1424 slowest=279us dropped=0 rejected=0 lost=0 vbus=12.2 temp=24
+V=7.00 lead=0 rpm=1128 (1094..1138) loops=1423 slowest=279us dropped=1 rejected=0 lost=0 vbus=12.2 temp=24
+V=7.00 lead=15 rpm=1153 (1122..1162) loops=1422 slowest=339us dropped=2 rejected=0 lost=0 vbus=12.2 temp=24
+V=7.00 lead=30 rpm=1109 (1073..1171) loops=1421 slowest=337us dropped=1 rejected=0 lost=0 vbus=12.2 temp=24
+V=7.00 lead=45 rpm=967 (929..1014) loops=1423 slowest=291us dropped=2 rejected=0 lost=0 vbus=12.1 temp=24
+V=7.00 lead=60 rpm=715 (676..748) loops=1423 slowest=292us dropped=3 rejected=0 lost=0 vbus=12.1 temp=24
+V=9.00 lead=30 rpm=1203 (1166..1253) loops=1421 slowest=279us dropped=1 rejected=0 lost=0 vbus=12.2 temp=24
+V=12.00 lead=30 rpm=1222 (1186..1234) loops=1421 slowest=338us dropped=0 rejected=0 lost=0 vbus=12.2 temp=24
+V=12.00 lead=45 rpm=1072 (1031..1089) loops=1422 slowest=279us dropped=0 rejected=0 lost=0 vbus=12.1 temp=24
+V=5.00 lead=0 rpm=778 (752..807) loops=1424 slowest=341us dropped=2 rejected=0 lost=0 vbus=12.2 temp=24
+coast 1 82.1
+coast 26 71.3
+coast 51 60.9
+coast 76 51.2
+coast 101 42.2
+coast 126 32.8
+coast 151 23.6
+coast 176 15.3
+coast 201 8.9
+coast 226 1.8
+Output off: test done

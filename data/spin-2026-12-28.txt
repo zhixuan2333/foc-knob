@@ -1,0 +1,39 @@
+Full speed test, about 25 s. Any key or the blue button stops it.
+V=1.00 lead=0 rpm=91 (68..111) loops=1446 slowest=285us dropped=1 rejected=0 lost=0 vbus=12.2 temp=23
+V=2.00 lead=0 rpm=270 (259..302) loops=1445 slowest=288us dropped=3 rejected=0 lost=0 vbus=12.2 temp=23
+V=3.00 lead=0 rpm=446 (432..453) loops=1444 slowest=274us dropped=2 rejected=0 lost=0 vbus=12.2 temp=23
+V=4.00 lead=0 rpm=615 (596..622) loops=1444 slowest=274us dropped=0 rejected=0 lost=0 vbus=12.2 temp=23
+V=5.00 lead=0 rpm=780 (755..787) loops=1443 slowest=274us dropped=2 rejected=0 lost=0 vbus=12.2 temp=23
+V=5.80 lead=0 rpm=916 (891..923) loops=1441 slowest=332us dropped=3 rejected=0 lost=0 vbus=12.2 temp=23
+V=5.80 lead=-10 rpm=901 (879..940) loops=1442 slowest=286us dropped=2 rejected=0 lost=0 vbus=12.2 temp=23
+V=5.80 lead=10 rpm=932 (907..940) loops=1441 slowest=334us dropped=0 rejected=0 lost=0 vbus=12.2 temp=23
+V=5.80 lead=20 rpm=930 (903..954) loops=1441 slowest=287us dropped=5 rejected=0 lost=0 vbus=12.2 temp=23
+coast 1 97.4
+coast 26 86.9
+coast 51 75.9
+coast 76 64.4
+coast 101 55.1
+coast 126 44.4
+coast 151 35.2
+coast 176 26.8
+coast 201 19.7
+coast 226 12.5
+coast 251 7.0
+V=-1.00 lead=0 rpm=-92 (-108..-70) loops=1448 slowest=272us dropped=0 rejected=0 lost=0 vbus=12.2 temp=23
+V=-2.00 lead=0 rpm=-271 (-277..-261) loops=1446 slowest=285us dropped=4 rejected=0 lost=0 vbus=12.2 temp=23
+V=-3.00 lead=0 rpm=-445 (-452..-433) loops=1445 slowest=335us dropped=2 rejected=0 lost=0 vbus=12.2 temp=23
+V=-4.00 lead=0 rpm=-613 (-620..-599) loops=1445 slowest=331us dropped=3 rejected=0 lost=0 vbus=12.2 temp=23
+V=-5.00 lead=0 rpm=-778 (-785..-762) loops=1444 slowest=332us dropped=0 rejected=0 lost=0 vbus=12.2 temp=23
+V=-5.80 lead=0 rpm=-913 (-922..-895) loops=1444 slowest=273us dropped=1 rejected=0 lost=0 vbus=12.2 temp=23
+coast 1 -95.6
+coast 26 -84.8
+coast 51 -74.5
+coast 76 -62.7
+coast 101 -52.6
+coast 126 -42.7
+coast 151 -34.6
+coast 176 -26.7
+coast 201 -19.4
+coast 226 -11.3
+coast 251 -4.2
+Output off: test done

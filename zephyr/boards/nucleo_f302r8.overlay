@@ -1,0 +1,92 @@
+#include <zephyr/dt-bindings/adc/adc.h>
+
+/* The board file gives these the pins of the motor driver board. USART3 is the dangerous one:
+ * its idle level on PC10 / PC11 would switch the motor outputs on.
+ */
+&usart3 { status = "disabled"; };
+&usart1 { status = "disabled"; };
+&spi2 { status = "disabled"; };
+&timers2 { status = "disabled"; pwm { status = "disabled"; }; };
+&rtc { status = "disabled"; };
+&vref { status = "disabled"; };
+&vbat { status = "disabled"; };
+
+/ {
+	chosen {
+		zephyr,code-partition = &program;
+	};
+
+	aliases {
+		/delete-property/ volt-sensor0;
+		/delete-property/ volt-sensor1;
+	};
+
+	zephyr,user {
+		io-channels = <&adc1 2>, <&adc1 8>, <&adc1 12>;
+		io-channel-names = "vbus", "temp", "pot";
+		/* low = overcurrent / overtemperature */
+		diag-gpios = <&gpioa 11 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		program: partition@0 {
+			label = "program";
+			reg = <0x0 0xf800>;
+			read-only;
+		};
+		calibration: partition@f800 {
+			label = "calibration";
+			reg = <0xf800 0x800>;
+		};
+	};
+};
+
+/* MT6701 angle sensor. A stuck bus gives up after 2 ms. */
+&i2c1 {
+	zephyr,transfer-timeout-ms = <2>;
+	interrupts = <31 2>, <32 2>;
+};
+
+&usart2 {
+	current-speed = <921600>;
+	interrupts = <38 3>;
+};
+
+&iwdg {
+	status = "okay";
+};
+
+&adc1 {
+	interrupts = <18 3>;
+	pinctrl-0 = <&adc1_in2_pa1 &adc1_in8_pc2 &adc1_in12_pb1>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 182)>;
+		zephyr,resolution = <12>;
+	};
+	channel@8 {
+		reg = <8>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 182)>;
+		zephyr,resolution = <12>;
+	};
+	channel@c {
+		reg = <12>;
+		zephyr,gain = "ADC_GAIN_1";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 182)>;
+		zephyr,resolution = <12>;
+	};
+};
