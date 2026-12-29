@@ -48,6 +48,7 @@ static float heat = 0.0f;
 // from zero, where the driver's dead time bends and swallows quiet sound: measured, a tone at 5 % came out 12
 // to 17 dB too soft and with harmonics at about -12 dB; with 2 V it is right and they are at about -30 dB.
 static const float SOUND_BIAS = 2.0f;    // volts
+static const float MOTOR_KE = 0.056f;    // volts per rad/s, measured (README.md)
 static const float BIAS_S = 0.03f;       // comes and goes slowly, against clicks
 static float bias = 0.0f;
 static double asleepAt = 0.0;
@@ -178,8 +179,10 @@ static void tick(uint32_t t0) {
       const Phases d = duties(v);
       return Phases{d.u + bias * (still.u - 0.5f), d.v + bias * (still.v - 0.5f), d.w + bias * (still.w - 0.5f)};
     };
-    if (sound > 0.0f) writeSound(with(volts), with(volts + sound));
-    else writeDuty(with(volts));
+    // Until the bias is gone, so that the dead time is let go of slowly too.
+    const float made = MOTOR_KE * velocity;
+    const Phases emf = {made * (one.u - 0.5f), made * (one.v - 0.5f), made * (one.w - 0.5f)};
+    writeSound(with(volts), with(volts + sound), emf, bias / SOUND_BIAS);
   }
   else writeDuty(duties(volts));
 }

@@ -7,6 +7,7 @@
 #include <zephyr/irq.h>
 #include <zephyr/kernel.h>
 
+#include "dead_time.h"
 #include "sound.h"
 
 static const uint32_t EN_PIN[3] = {LL_GPIO_PIN_10, LL_GPIO_PIN_11, LL_GPIO_PIN_12};  // port C
@@ -16,6 +17,9 @@ static const uint32_t CHANNELS[3] = {LL_TIM_CHANNEL_CH1, LL_TIM_CHANNEL_CH2, LL_
 static const uint32_t PERIOD = CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC / PWM_HZ;
 
 static int32_t middle[3], swing[3];  // compare values, for the sound
+static int32_t turning[3];           // compare counts the turning motor makes itself
+static int32_t share = 0;            // 0..256, how much of the dead time is made up for
+static DeadTime deadTime;
 static int32_t rest[3];              // what rounding left over goes into the next period: less noise
 
 // The very first thing after reset: hold the motor outputs off.
@@ -42,11 +46,13 @@ static inline void setCompare(const int32_t *d) {
 ISR_DIRECT_DECLARE(soundIsr) {
   LL_TIM_ClearFlag_UPDATE(TIM1);
   const int32_t s = soundSample();
-  int32_t next[3];
+  int32_t next[3], add[3];
+  for (int i = 0; i < 3; i++) next[i] = middle[i] + (swing[i] * s >> 15);
+  deadTime.next(next, turning, share, add);
   for (int i = 0; i < 3; i++) {
-    const int32_t exact = swing[i] * s + rest[i];
+    const int32_t exact = swing[i] * s + add[i] * 128 + rest[i];
     rest[i] = exact & 0x7fff;
-    next[i] = middle[i] + (exact >> 15);
+    next[i] = CLAMP(middle[i] + (exact >> 15), 0, (int32_t)PERIOD);
   }
   setCompare(next);
   return 0;
@@ -109,7 +115,8 @@ void writeDuty(const Phases &d) {
   irq_unlock(key);
 }
 
-void writeSound(const Phases &m, const Phases &peak) {
+void writeSound(const Phases &m, const Phases &peak, const Phases &emf, float makeUp) {
+  const int32_t made[3] = {(int32_t)(emf.u * PERIOD), (int32_t)(emf.v * PERIOD), (int32_t)(emf.w * PERIOD)};
   int32_t centre[3], top[3];
   toCompare(m, centre);
   toCompare(peak, top);
@@ -117,7 +124,9 @@ void writeSound(const Phases &m, const Phases &peak) {
   for (int i = 0; i < 3; i++) {
     middle[i] = centre[i];
     swing[i] = top[i] - centre[i];
+    turning[i] = made[i];
   }
+  share = (int32_t)(clampf(makeUp, 0.0f, 1.0f) * 256.0f);
   LL_TIM_EnableIT_UPDATE(TIM1);
   irq_unlock(key);
 }
