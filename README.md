@@ -301,10 +301,10 @@ MiToot 用のファームでキットの BR2804 を回さない (抵抗が小さ
 
 ## Special Thanks
 
-- [SmartKnob](https://github.com/scottbez1/smartknob) (Scott Bezek): モーターで感触を作るダイヤル。これを目標に作り始めた。Detent Dial の土台でもある
-- [Detent Dial](https://github.com/baku89/detent-dial) (橋本麦、[紹介ページ](https://baku89.com/ja/detent-dial)): `dial-ui/` の画面と感触のエンジン。「自分で作る」の図の考え方も
-- [Tweeq](https://github.com/baku89/tweeq) (橋本麦): `dial-ui/` の画面の部品
-- [Maxwell the cat (Dingus)](https://sketchfab.com/3d-models/none-2ca7f3c1957847d6a145fc35de9046b0) (alwayshasbean): 回る猫のお手本
+- [SmartKnob](https://github.com/scottbez1/smartknob)
+- [Detent Dial](https://github.com/baku89/detent-dial)
+- [Tweeq](https://github.com/baku89/tweeq)
+- [Maxwell the cat (Dingus)](https://sketchfab.com/3d-models/none-2ca7f3c1957847d6a145fc35de9046b0)
 
 ## ライセンス
 
