@@ -298,3 +298,11 @@ MiToot 用のファームでキットの BR2804 を回さない (抵抗が小さ
 ## あとでやること
 
 - MCU を本物の USB HID にする: PA11/PA12 に USB をつなぐ。PA11 は今ドライバの異常検知 (DIAG) に使っているので移す必要がある
+
+## ライセンス
+
+[MIT](LICENSE)。次のものは元のライセンスのまま。
+
+- `dial-ui/` と `third_party/detent-dial/`: 橋本麦さんの Detent Dial (MIT、それぞれの `LICENSE`)。足した部分も MIT
+- `cad/fonts/`: Yusei Magic (SIL OFL 1.1)
+- `cad/ref/` の画像と、それを見て作った猫の形: [Maxwell the cat (Dingus)](https://sketchfab.com/3d-models/none-2ca7f3c1957847d6a145fc35de9046b0)、alwayshasbean、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
