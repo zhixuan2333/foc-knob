@@ -1,5 +1,5 @@
 // Makes sound for the motor: a very poor loudspeaker that takes 20000 samples a second. Runs as a worker of
-// sing.js, and in tests. In: { tracks, rate, presence } or { midi } or { tune }; out: { samples: Int16Array }.
+// src/ours/player.ts, and in tests. In: { tracks, rate, presence } or { midi } or { tune }; out: { samples: Int16Array }.
 const MOTOR_RATE = 20000, LONGEST_MOTOR = 20 * 60;
 
 // ---- recorded music ----

@@ -5,7 +5,7 @@ import {dial, info, isReal} from '../demo/store'
 import {FOC_KNOB_HARDWARE, SOUND_HZ} from '../lib/protocol'
 import {Feeder, type Source} from './feeder'
 import {ask, load, save} from './helper'
-import MotorAudio from '../../../web/motor-audio.js?worker'
+import MotorAudio from '../../mac/motor-audio.js?worker'
 
 export const hasSpeaker = computed(() => isReal.value && info.value?.hardware === FOC_KNOB_HARDWARE)
 export type Playing = 'song' | 'keys' | 'mac' | 'test' | null

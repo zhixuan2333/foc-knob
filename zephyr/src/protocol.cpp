@@ -63,7 +63,6 @@ static void help() {
   say("without the sensor -> h: 7 clicks on/off   r: slow spin on/off");
   say("+ / -: strength     p: strength from the trimmer on/off   ?: status");
   say("f: full speed test, 25 s, prints the data   v: full speed both ways (hands off)");
-  say("web/start.command opens the control page");
   say("x: nudge the knob, then ? shows how far it moved");
   say("a: show the MT6701 angle on/off   t: 5 s sensor test (output off)");
   say("G U B H T E w i P Z s d J j: for the Mac, see docs/PROTOCOL.md");

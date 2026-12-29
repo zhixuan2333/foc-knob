@@ -4,8 +4,8 @@
 
 - 段階1: センサなし。磁界を固定して 1回転7クリック (`h`)
 - 段階2: MT6701 の角度を1秒に2000回読み、クリック、端の壁、バネ戻りをソフトで作る (`k`)。力の計算は `include/knob.h`
-- ファームは Zephyr (`zephyr/`)。前の Arduino 版は `src/` と `platformio.ini` に残してある
-- 遊びと Mac 連携は画面 (`web/`) から。命令の取り決めは [docs/PROTOCOL.md](docs/PROTOCOL.md)
+- ファームは Zephyr (`zephyr/`)
+- 遊びと Mac 連携は画面 (`dial-ui/`) から。命令の取り決めは [docs/PROTOCOL.md](docs/PROTOCOL.md)
 - データシートと商品写真は他社のものなので入れていない。一覧と入手先は [docs/README.md](docs/README.md)
 
 ## 部品
@@ -150,7 +150,7 @@
 6. 針は盤より先に台へ付ける。センサのピンヘッダと反対側の M3 × 8 を外し、M3 × 10 で針ごと止める。爪が固定部マウントのふちに当たって回り止めになる ([図](cad/rotor_needle.png))。盤と針先の隙間は 1.6mm
 
 - 積層 0.2mm、壁4周、向きはそのまま、サポートなし。猫は 4mm のブリムを付ける。猫は中に 19mm のブリッジがある
-- 盤の字は `rotor_mount.py` の `LABELS` を変える (2〜12個)。並び方は `web/displays.js` と同じ計算
+- 盤の字は `rotor_mount.py` の `LABELS` を変える (2〜12個)
 - ねじの緩みは未確認。何か載せたまま全速 (`f`、`v`) を使わない
 - 新しく載せるものは `rotor_mount.py` の `cup()` の上に作れば、同じハブに付く
 - 猫は[Maxwell the cat (Dingus)](https://sketchfab.com/3d-models/none-2ca7f3c1957847d6a145fc35de9046b0) (alwayshasbean、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) を見て形を起こしたもの。`cad/ref/` の画像も同じ作品。字は Yusei Magic (OFL、`cad/fonts/`)
@@ -202,57 +202,36 @@ J1 の並びは同じ形の TZT モジュールの裏面の印字による。手
 
 ## 使い方
 
-    zephyr/build.sh flash             # MiToot 2804 用 (クリックは 5.8V まで)
-    zephyr/build.sh any_motor flash   # 他のモーター、BR2804 用 (1.0V まで)。実機では未確認
-    pio device monitor -b 921600      # 文字で操作するとき
+    zephyr/build.sh dial flash        # 画面 (dial-ui/) 用。ふつうはこれ
+    zephyr/build.sh flash             # 元のファーム。画面なしで、キーボードで操作する
+    zephyr/build.sh any_motor flash   # 元のファームの、他のモーター、BR2804 用 (1.0V まで)。実機では未確認
 
 Zephyr 4.5.1 は `~/zephyrproject`、コンパイラは `~/zephyr-sdk-1.0.1` にある。書き込んでも校正値は消えない。
-Arduino 版に戻すときは `pio run -t upload`。
 
-初回だけ `c` で校正する。モーターが約9秒、勝手に1往復するので触らない。結果はボードに保存される。磁石を挿し直したとき、モーターの線を入れ替えたときはやり直す。
+初回だけ校正する (画面の Device タブ。元のファームでは `c`)。モーターが約9秒、勝手に1往復するので触らない。結果はボードに保存される。磁石を挿し直したとき、モーターの線を入れ替えたときはやり直す。
 
-### 画面で操作する
+### 画面で操作する (`dial-ui/`)
 
-`web/start.command` をダブルクリックすると、サーバーが動いてブラウザに http://localhost:8765 が開く。この Mac からしか開けない。開いている間は `pio device monitor` を使えない (書き込みはできる)。
+橋本麦さんの [Detent Dial](https://github.com/baku89/detent-dial) の画面を、このダイヤルで動くようにしたもの。ファームは `dial` のほう。
 
-| 画面 | できること |
-|---|---|
-| さわる | クリック、壁、バネ、ゼンマイなどの感触。「自分で作る」もここ。クリックの山と谷の形を描ける |
-| 使う | Mac の音量、スクロール、Apple Music のレコード、自分の曲のスクラッチ、メトロノーム、本物の時間で戻るタイマー、時計 (秒針 / 分針)、画面からの操作、動きの記録と再生 |
-| 遊ぶ | 金庫破り、釣り、ルーレット、心拍、モーターで歌う (曲、MIDI、鍵盤)、Mac の音を出す |
-
-- 「自分で作る」の図をなぞると、クリック1つ分の山と谷を好きな形にできる。谷に吸い込まれ、坂が急なほど強く押し返す。考え方は橋本麦さんの [Detent Dial](https://baku89.com/ja/detent-dial) から (コードは別に書いた)
-- スクロールは、サーバーを動かしているアプリ (ターミナルなど) に「アクセシビリティ」の許可がいる
-- 音は 20kHz・16bit。マイクで測ると 250Hz〜9kHz が聞こえ、低音はほとんど出ない
-- 「ダイヤルで音量を変える」を押すと、ダイヤルがクリック付きの音量つまみになる (曲にも Mac の音にも効く)。クリックは力、音は振動で、同じモーターが同時に出す
-- 「Mac の音を出す」は、Mac で鳴っている音を全部モーターから出す。macOS の音の出力先の一覧には出ないので、この画面で入切する。録音の許可を聞かれたら、サーバーを動かしているアプリに許す
-- 「音を校正する」は、ザーという音をマイクで聞いて、音の大きさのでこぼこを直す。前に測ったときより何 dB 大きいかも出るので、箱の比べに使える。結果は `web/motor-eq.json`。モーターの置き方を変えたらやり直す
-- 「マイクで聞き比べる」は、送った音と聞こえた音のスペクトログラムを並べ、時間をそろえて一致の度合いを出す (`web/spectrum.js`)
-- 感触を変えたら `include/knob.h` の `PROFILES` と `web/index.html` の `FEELS` を両方直す
-- ボードなしで画面を試すときは `web/fake_board.py`
-
-### Detent Dial の画面で使う (`dial-ui/`)
-
-橋本麦さんの [Detent Dial](https://github.com/baku89/detent-dial) の画面を、このダイヤルで動くようにしたもの。ファームも専用で、書き換えて使い分ける。
-
-    zephyr/build.sh dial flash        # Detent Dial の画面用のファーム
-    zephyr/build.sh flash             # 元のファームに戻す
-
-書き込んだら `dial-ui/start.command` を開き、「Connect knob」で ST-Link のポートを選ぶ (Dia、Chrome、Edge)。どちらに書き換えても校正値は残る。12V が入っていると、つないでいなくてもモーターが効き始める。`web/start.command` とは同時に使えない。
+書き込んだら `dial-ui/start.command` を開き、「Connect knob」で ST-Link のポートを選ぶ (Dia、Chrome、Edge)。どちらに書き換えても校正値は残る。12V が入っていると、つないでいなくてもモーターが効き始める。
 
 - 感触のエンジンと通信は `third_party/detent-dial/`、このボードとのつなぎは `zephyr/dial/`
-- 足したもの: 「foc-knob」タブ (`dial-ui/src/ours/`)。`web/` にあって彼の画面にないもの: モーターで鳴らす (用意した曲、音楽と MIDI のファイル、鍵盤)、Mac の音を出す、スクラッチ、Mac の音量、Apple Music のレコード、スクロール、時計、本物のタイマー、画面から動かす、動きの記録と再生、金庫破り、音の校正、スペクトログラム
-- 似たものが彼の画面にあるので入れていないもの: 釣り、ルーレット、ゼンマイ、心拍、メトロノーム、基本の感触、「自分で作る」
-- Mac を動かす部分は `dial-ui/server.py` (`web/` の `mac_*.py`、`music.py`、`motor-audio.js`、`scratch-worklet.js`、`motor-eq.json` も使う)。許可は `start.command` を動かすアプリ (ふつうはターミナル) に出す
+- 足したもの: 「foc-knob」タブ (`dial-ui/src/ours/`)。モーターで鳴らす (用意した曲、音楽と MIDI のファイル、鍵盤)、Mac の音を出す、スクラッチ、Mac の音量、Apple Music のレコード、スクロール、時計、本物のタイマー、画面から動かす、動きの記録と再生、金庫破り、音の校正、スペクトログラム
+- Mac を動かす部分は `dial-ui/server.py` と `dial-ui/mac/`。スクロールには「アクセシビリティ」、Mac の音には録音の許可がいる。許可は `start.command` を動かすアプリ (ふつうはターミナル) に出す
 - センサーが黙ると、画面の上に赤い帯で「センサー反応なし」と出る (`dial-ui/src/ours/sensor.ts`)。ボードの制御回数が 2000 回/秒から約 2 回/秒に落ちるのを 1 秒ごとに見ている。戻ると黄色になり、「モーターを入れる」で再開
 - 「音量と回転」: 音量は 0〜200%。「回す」を押すと、曲や Mac の音を鳴らしたまま 5〜120 rpm で回り続ける
 - 「鳴らし方」の「きれいに」は強弱を残す (2:1 でゆっくり)。「大きく」は小さい音まで持ち上げる (7:1)。初めは「きれいに」
-- 画面を閉じると、曲も Mac の音も止まる。`web/` のほうは閉じても続く
+- 画面を閉じると、曲も Mac の音も止まる
 - 押す操作は青いボタン。LED、傾き、押す強さはない。感触をボードに保存することもできない (フラッシュが足りない)
 - コードは MIT (`dial-ui/LICENSE`、`third_party/detent-dial/LICENSE`)
 - ボードなしの試験: `test/dial_board.cpp`、`cd dial-ui && npm test`。画面を直したら `npm run build`
+- 音は 20kHz・16bit。マイクで測ると 250Hz〜9kHz が聞こえ、低音はほとんど出ない
+- 「音を校正する」の結果は `dial-ui/mac/motor-eq.json`。モーターの置き方を変えたらやり直す
 
-### キーボードで操作する (`pio device monitor -b 921600`)
+### キーボードで操作する (元のファームだけ)
+
+`screen /dev/cu.usbmodem* 921600` でつなぐ。終わるときは Ctrl+A、K。
 
 | 操作 | 動き |
 |---|---|

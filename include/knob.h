@@ -19,7 +19,7 @@ inline float wrapPi(float a) {
 enum class Extra : uint8_t { None, Pegs, Follow, Secret, Metronome, Timer, Heartbeat, WindUp, Fishing };
 
 // One feel. Everything left at 0 is off, and the parts can be mixed.
-// Forces are 0..1 of the set strength. web/index.html has the same list with its texts (FEELS).
+// Forces are 0..1 of the set strength.
 struct Profile {
   const char *name;
   float step = 0;        // rad between positions

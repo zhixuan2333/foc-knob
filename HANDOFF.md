@@ -4,8 +4,7 @@
 
 - ファームは Zephyr 4.5.1 (`zephyr/build.sh flash`)。描いたクリックの形 (`Z`、19 時台に追加) は**まだボードに書き込んでいない**。その前の版は書き込み済み。校正値はそのまま使える。フラッシュは 62KB の 97%
 - 感触は 34 種。制御は `include/knob.h`、模型での試験は `test/sim.cpp`、命令の取り決めは `docs/PROTOCOL.md`
-- 画面は `web/start.command`。遊びごとに `web/*.js` が分かれている
-- `backup/` は Arduino 版の最後のソースと、校正値を含むフラッシュ全体。戻すとき用
+- 前の Arduino 版 (`src/`、`backup/`) と自作の画面 (`web/`) は 2026-12-29 に消した。要るときは git の最初のコミットから取り出す
 
 - Detent Dial の画面で使う版を追加 (`zephyr/build.sh dial flash` と `dial-ui/start.command`)。2026-12-29 に書き込み、校正もやり直した (モーターの線が入れ替わり、向きが 1 に変わった)。今ボードに入っているのはこちら。フラッシュ 95%、RAM 94%。詳しくは README
 

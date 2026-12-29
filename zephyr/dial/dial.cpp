@@ -1,7 +1,7 @@
 // The knob as a device of the Detent Dial page (dial-ui/): the engine of third_party/detent-dial decides
 // the force, everything below it is this project's. Instead of src/control.cpp, protocol.cpp and main.cpp.
 //
-// Three threads, most urgent first, as in src/main.cpp:
+// Three threads, most urgent first, as in ../src/main.cpp:
 //   controlLoop()  reads the shaft angle 2000 times a second and pushes the motor
 //   supervise()    supply, temperature, driver fault and idle time; turns the output off
 //   main()         the serial line and the blue button, which is the "press" of the knob

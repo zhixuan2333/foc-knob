@@ -1,7 +1,7 @@
 #pragma once
 #include <math.h>
 
-// Set per motor in platformio.ini. The L6230 allows 1.4 A RMS.
+// Set per motor in zephyr/CMakeLists.txt. The L6230 allows 1.4 A RMS.
 #ifndef V_LIMIT_VOLTS
 #define V_LIMIT_VOLTS 1.0f
 #endif

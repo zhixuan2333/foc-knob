@@ -1,7 +1,6 @@
 .DS_Store
 __pycache__/
 *.pyc
-.pio/
 
 # 他社の著作物。手元だけに置く (docs/README.md)
 /docs/*.pdf

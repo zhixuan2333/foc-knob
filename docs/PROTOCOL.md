@@ -1,7 +1,7 @@
 # ボードと Mac の取り決め
 
-USB シリアル 921600bps (Arduino 版は 115200)。ボード側は `zephyr/`、Mac 側は `web/server.py`。
-感触の番号は `include/knob.h` の `PROFILES` と `web/index.html` の `FEELS` の並び順で、両方を同時に直す。
+USB シリアル 921600bps。ここから「Detent Dial 版」までは元のファーム (`zephyr/build.sh`) のもの。前はこれを使う自作の画面があったが、`dial-ui/` に替えて消した (git の履歴に残っている)。
+感触の番号は `include/knob.h` の `PROFILES` の並び順。
 
 ## ファイルの役割
 
@@ -10,12 +10,11 @@ USB シリアル 921600bps (Arduino 版は 115200)。ボード側は `zephyr/`�
 | `include/knob.h`、`include/foc_math.h` | 力の計算だけ。ハードに触らないので、パソコンでも動く |
 | `test/sim.cpp` | 模型のモーターで `knob.h` を試す |
 | `zephyr/` | Zephyr のファーム |
-| `web/` | 画面と Mac 連携 |
-| `src/`、`platformio.ini` | 前の Arduino 版。戻すとき用に残し、もう変えない |
+| `dial-ui/` | 画面と Mac 連携 (Detent Dial 版) |
 
 ## 感触の番号
 
-0〜22 は Arduino 版と同じ。21 = Mac の音量、22 = レコード。
+21 = Mac の音量、22 = レコード。
 
 | 番号 | 名前 (`PROFILES` の name) | 動き | 考えるのは |
 |---|---|---|---|
@@ -33,7 +32,7 @@ USB シリアル 921600bps (Arduino 版は 115200)。ボード側は `zephyr/`�
 
 ## Mac → ボード
 
-1文字の命令。数字が続くものは改行で終わる。Arduino 版の命令は全部そのまま使える
+1文字の命令。数字が続くものは改行で終わる
 (`k n c [ ] x f v J j s m i w P d h r 0 + - p a t ? 1〜9`)。追加は次のとおり。
 
 | 命令 | 意味 |
@@ -76,20 +75,6 @@ n、合計、文字のどれかがおかしいか、受け取りが追いつか�
 - `#turned,speed,index` を 10ms ごと (`E1` のあと、ダイヤルが動いている間)。
   turned = `k` で始めてからの角度の合計 (0.1°、時計回りがプラス、360° を超えても続く)、speed = 0.1°/秒
 - それ以外の行は人が読む文
-
-## 画面とサーバーの間だけの命令
-
-ボードには届かない。`web/server.py` が処理する。
-
-| 送り先 | 中身 | 意味 |
-|---|---|---|
-| `/command` | `A1,<消音 0/1>,<きれいに 0/1>,<つまみ 0/1>` / `A0` | Mac の音をモーターから出す / やめる。消音 1 の間は Mac のスピーカーが黙る。つまみ 1 なら `L` も |
-| `/command` | `C0` / `C1` | 大きく / きれいに |
-| `/command` | `V<0〜100>` | モーターの音量 (曲にも Mac の音にも効く) |
-| `/command` | `L` | ダイヤル (感触 21) をモーターの音量つまみにする。ほかの感触を選ぶまで |
-| `/eq` | GET / POST `[[Hz, dB], ...]` | 音の校正の結果 (`web/motor-eq.json`) |
-| `/events` の `mac` | `{on, mute, clean, volume, knob, error}` | Mac の音と音量の状態 |
-| `/events` の `sent` | base64 | ボードへ送った音。20kHz、符号なし8ビット。スペクトログラム用 |
 
 ## Detent Dial 版 (`zephyr/build.sh dial`)
 

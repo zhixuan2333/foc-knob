@@ -15,7 +15,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(FOLDER.parent / "web"))
+sys.path.insert(0, str(FOLDER / "mac"))
 import mac_audio  # noqa: E402
 import mac_scroll  # noqa: E402
 import mac_volume  # noqa: E402

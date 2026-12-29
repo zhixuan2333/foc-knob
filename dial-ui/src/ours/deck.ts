@@ -1,4 +1,4 @@
-// foc-knob: the record of the scratch feel. The page plays the sound itself (web/scratch-worklet.js); the real
+// foc-knob: the record of the scratch feel. The page plays the sound itself (mac/scratch-worklet.js); the real
 // rotation of the knob decides what is heard.
 import {computed, ref, watch} from 'vue'
 
@@ -56,7 +56,7 @@ export function openDeck() {
 	if (context?.state === 'suspended') void context.resume()
 	return (starting ??= (async () => {
 		context = new AudioContext()
-		await context.audioWorklet.addModule(new URL('../../../web/scratch-worklet.js', import.meta.url))
+		await context.audioWorklet.addModule(new URL('../../mac/scratch-worklet.js', import.meta.url))
 		node = new AudioWorkletNode(context, 'turntable', {numberOfInputs: 0, outputChannelCount: [2]})
 		gain = new GainNode(context, {gain: deckVolume.value / 100})
 		node.connect(gain).connect(context.destination)
