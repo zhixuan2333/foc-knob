@@ -12,7 +12,3 @@ void runPwm(bool on);         // stopped while the output is off, its edges dist
 void writeDuty(const Phases &d);
 // Swings around `middle`, with soundSample() 20000 times a second. Full scale is `peak`.
 void writeSound(const Phases &middle, const Phases &peak);
-struct InterruptTime {
-  float average, longest;  // us, since the last call
-};
-InterruptTime soundInterruptTime();

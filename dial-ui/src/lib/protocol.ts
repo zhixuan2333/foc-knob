@@ -624,7 +624,7 @@ export function frameSetProfile(p: WireProfile, nonce: number, version = PROTOCO
 	return buildFrame(Msg.SET_PROFILE, encodeProfile(p, nonce, version))
 }
 
-/** foc-knob: Info.hardware of zephyr/dial/ */
+/** foc-knob: Info.hardware of zephyr/ */
 export const FOC_KNOB_HARDWARE = 2
 export const SOUND_HZ = 20000
 /** Samples in one frame. */

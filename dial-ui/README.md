@@ -8,7 +8,7 @@ This code: Copyright 2026 Baku Hashimoto, MIT.
 This copy is changed for foc-knob: it connects over Web Serial to the ST-Link of the
 NUCLEO board (`?link=hid` for the Detent Dial board) and has a foc-knob tab (`src/ours/`): sound
 through the motor, control of the Mac, clock, timer, recorded movements and a safe.
-Open it with `start.command`; it runs `server.py`, which reaches the Mac for the page. The firmware is in `../zephyr/dial/`.
+Open it with `start.command`; it runs `server.py`, which reaches the Mac for the page. The firmware is in `../zephyr/`.
 
 ```
 npm install

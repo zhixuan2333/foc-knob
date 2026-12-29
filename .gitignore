@@ -5,3 +5,9 @@ __pycache__/
 # 他社の著作物。手元だけに置く (docs/README.md)
 /docs/*.pdf
 /docs/mitoot_motors.png
+
+# full_assembly.py で作れる。合わせて 70 MB
+/cad/full_*.step
+
+# motor_stand.py が作る、使わない版
+/cad/parts/*/fixed_mount_v2.*

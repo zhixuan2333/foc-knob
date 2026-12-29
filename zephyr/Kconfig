@@ -1,7 +1,0 @@
-config KNOB_ANY_MOTOR
-	bool "Limit the output to 1.0 V, safe for any motor"
-	help
-	  1.0 V / 0.73 ohm (L6230 alone) = 1.37 A. Without it the limits are for the
-	  MiToot 2804 100T: 5.6 ohm per phase, 5.8 V / (5.6 + 0.73) ohm = 0.92 A.
-
-source "Kconfig.zephyr"

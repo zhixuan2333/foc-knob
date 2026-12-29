@@ -19,7 +19,7 @@ constexpr float VOLTS_FULL = V_LIMIT;
 
 // What was measured on the MiToot 2804 (README.md), in the engine's units.
 inline void setMotor(dd::Engine &e) {
-  e.setGlobal(dd::G_TORQUE_LIMIT, V_START_VOLTS / V_LIMIT);
+  e.setGlobal(dd::G_TORQUE_LIMIT, V_START / V_LIMIT);
   e.setGlobal(dd::G_ROTOR_INERTIA, 1.0f / (660.0f * VOLTS_FULL));
   e.setGlobal(dd::G_ROTOR_DRAG, 0.36f / VOLTS_FULL);  // 0.45 measured; what is given back must stay below it
   e.setGlobal(dd::G_ROTOR_DRAG_SPEED, 0.054f / VOLTS_FULL);  // mostly the motor braking itself

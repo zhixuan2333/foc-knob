@@ -1,5 +1,5 @@
 #!/bin/sh
-# Double-click to open the page of the knob. The board needs the firmware of "zephyr/build.sh dial flash".
+# Double-click to open the page of the knob. The board needs the firmware of "zephyr/build.sh flash".
 # Works in Dia, Chrome and Edge.
 cd "$(dirname "$0")" || exit 1
 if [ ! -d dist ]; then

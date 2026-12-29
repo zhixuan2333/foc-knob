@@ -1,7 +1,6 @@
 #include "sensor.h"
 
 #include <math.h>
-#include <stm32_ll_gpio.h>
 #include <zephyr/drivers/i2c.h>
 
 #include "board.h"
@@ -14,13 +13,11 @@ static const uint8_t REG_ANGLE = 0x03;
 static const int ANGLE_TRIES = 5;
 
 float expectedRate = 0.0f;
-SensorCounts sensorCounts;
 
 // Reads both angle registers in one burst (0x03 has to come before 0x04).
 static bool readAngleOnce(float &deg) {
   uint8_t raw[2];
   if (i2c_write_read(bus, MT6701_ADDR, &REG_ANGLE, 1, raw, 2) != 0) {
-    sensorCounts.dropped++;
     return false;
   }
   deg = angleFromRegisters(raw[0], raw[1]);
@@ -28,12 +25,7 @@ static bool readAngleOnce(float &deg) {
 }
 
 // A read cut off halfway can leave the sensor holding SDA low. Clock it free and restart.
-static void recoverBus() {
-  if (!LL_GPIO_IsInputPinSet(GPIOB, LL_GPIO_PIN_9)) sensorCounts.stuckSda++;
-  if (!LL_GPIO_IsInputPinSet(GPIOB, LL_GPIO_PIN_8)) sensorCounts.stuckScl++;
-  i2c_recover_bus(bus);
-  sensorCounts.busResets++;
-}
+static void recoverBus() { i2c_recover_bus(bus); }
 
 // On this module the I2C stops answering while the OUT pin is near 0 V, which is when the sensor
 // itself reports about 0 to 20 deg. So its zero is kept away from the shaft: before the reported
@@ -68,7 +60,7 @@ static bool findZero() {
 
 static float wrap360(float deg) { return deg >= 360.0f ? deg - 360.0f : deg < 0.0f ? deg + 360.0f : deg; }
 
-float angleGap(float a, float b) {
+static float angleGap(float a, float b) {
   const float d = fabsf(a - b);
   return d > 180.0f ? 360.0f - d : d;
 }
@@ -112,7 +104,6 @@ bool readAngle(float &deg) {
       }
       return true;
     }
-    if (candidate >= 0.0f) sensorCounts.rejected++;
     candidate = now;
   }
   return false;

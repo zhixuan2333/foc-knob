@@ -1,8 +1,8 @@
-// The firmware of zephyr/dial/ without the board: its link.h, the Detent Dial engine and the simulated motor
-// of sim.cpp.
-//   c++ -std=c++17 -O2 -DV_LIMIT_VOLTS=5.8f -DV_START_VOLTS=5.0f -DDD_MAX_TABLE=128 -Iinclude -Izephyr/dial \
-//     -Ithird_party/detent-dial test/dial_board.cpp third_party/detent-dial/*.cpp -o /tmp/dial_board
-//   /tmp/dial_board check presets.bin   every feel of the page on the motor (dial-ui/scripts/export-presets.ts)
+// The firmware without the board: its link.h, the Detent Dial engine and the simulated motor of motor.h.
+//   c++ -std=c++17 -O2 -DDD_MAX_TABLE=128 -Izephyr/src -Ithird_party/detent-dial test/dial_board.cpp \
+//     third_party/detent-dial/*.cpp -o /tmp/dial_board
+//   /tmp/dial_board check presets.bin   the calibration, and every feel of the page on the motor
+//                                       (presets.bin: dial-ui/scripts/export-presets.ts)
 //   /tmp/dial_board serve               a pretend board on a pseudo-terminal, prints its name. Lines on stdin:
 //                                       turn <deg> <s>, free, press, release, quit,
 //                                       lost, found (the angle sensor)
@@ -16,11 +16,8 @@
 #include <string>
 #include <vector>
 
-#define main simMain
-#include "sim.cpp"
-#undef main
-
 #include "link.h"
+#include "motor.h"
 
 struct Pretend : LinkBoard {
   dd::Engine engine;
@@ -39,7 +36,7 @@ struct Pretend : LinkBoard {
   Link link{engine, *this};
 
   Pretend() { setMotor(engine); last = motor.read(); }
-  void tick() {  // as in dial.cpp
+  void tick() {  // as in main.cpp
     const float a = motor.read();
     motor.run(0.15e-3);
     const float d = wrapPi(a - last), dt = 0.5e-3f;
@@ -92,6 +89,22 @@ static void turn(Pretend &b, double angle, double seconds) {
     b.run(seconds / 500);
   }
   b.motor.hand = letGo;
+}
+
+static void checkCalibration() {
+  for (int dir : {1, -1}) {
+    Motor m;
+    m.sensorDir = dir;
+    m.th = 0.7;
+    Calibration found;
+    float there;
+    const float quality = calibrate(m, found, there);
+    const float error = wrapPi(found.offset - POLE_PAIRS * dir * m.sensorOffset) / DEG;
+    snprintf(name, 120, "calibration, sensor %+d: electrical error (deg)", dir);
+    check(found.dir == dir && fabsf(error) < 12, name, error);
+    check(quality > 0.9f, "  fit quality", quality);
+    check(fabsf(fabsf(there) / DEG - 360) < 15, "  shaft travel (deg)", fabsf(there) / DEG);
+  }
 }
 
 static int checkPresets(const char *path) {
@@ -199,7 +212,9 @@ int main(int argc, char **argv) {
   srand(1);
   setUp(1);
   if (argc > 1 && !strcmp(argv[1], "serve")) return serve();
-  if (argc < 3 || checkPresets(argv[2])) return 1;
+  if (argc < 3) return 1;
+  if (checkPresets(argv[2])) return 1;
+  checkCalibration();
   printf("%d checks, %d failures\n", checks, failures);
   return failures != 0;
 }

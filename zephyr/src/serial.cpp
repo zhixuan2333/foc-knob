@@ -11,36 +11,24 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/ring_buffer.h>
 
-#ifdef KNOB_DIAL
 #include "dd_protocol.h"
-#endif
 
 static const struct device *const uart = DEVICE_DT_GET(DT_NODELABEL(usart2));
 
 // Sound comes in at 40000 bytes a second, too many for an interrupt each: the DMA puts them here, round and
-// round, and the protocol thread fetches them within 2 ms.
-#ifdef KNOB_DIAL
+// round, and main() fetches them within 2 ms.
 static const uint32_t RECEIVED = 512;
 static const uint32_t SENDING = 512;
-#else
-static const uint32_t RECEIVED = 1024;  // 11 ms without a pause
-static const uint32_t SENDING = 1024;
-#endif
 static const uint32_t DMA_CHANNEL = LL_DMA_CHANNEL_6;
 static volatile uint8_t received[RECEIVED];
 static volatile uint32_t laps = 0;
 static uint32_t fetched = 0;  // counted on and on
 static bool overran = false;
-static uint32_t overruns = 0;
 
 RING_BUF_DECLARE(sending, SENDING);
 K_MUTEX_DEFINE(lineLock);  // whole lines only, and it guards `line`
-#ifdef KNOB_DIAL
 static char line[200];
 static uint8_t frame[210];
-#else
-static char line[260];
-#endif
 
 static void onUart(const struct device *dev, void *) {
   uart_irq_update(dev);
@@ -105,7 +93,6 @@ bool readByte(char &c, k_timeout_t timeout) {
     if (known - fetched > RECEIVED - 128) {  // the oldest are overwritten, or will be in a moment
       fetched = known - 1;
       overran = true;
-      overruns++;
     }
   }
   c = (char)received[fetched % RECEIVED];
@@ -119,9 +106,6 @@ bool lostSome() {
   return yes;
 }
 
-uint32_t serialOverruns() { return overruns; }
-
-#ifdef KNOB_DIAL
 bool sendFrame(uint8_t type, const void *payload, size_t size, bool wait) {
   if (size + 6 > sizeof frame) return false;
   k_mutex_lock(&lineLock, K_FOREVER);
@@ -136,44 +120,14 @@ bool sendFrame(uint8_t type, const void *payload, size_t size, bool wait) {
   return fits;
 }
 
-static bool sendLine(const char *format, va_list args, bool wait) {
-  k_mutex_lock(&lineLock, K_FOREVER);
-  const int length = vsnprintk(line, sizeof line, format, args);
-  const bool sent = sendFrame(dd::MSG_LOG, line, MIN(length, (int)sizeof line - 1), wait);
-  k_mutex_unlock(&lineLock);
-  return sent;
-}
-#else
-static bool sendLine(const char *format, va_list args, bool wait) {
-  k_mutex_lock(&lineLock, K_FOREVER);
-  int length = vsnprintk(line, sizeof line - 2, format, args);
-  length = MIN(length, (int)sizeof line - 3);
-  line[length++] = '\r';
-  line[length++] = '\n';
-  while (wait && ring_buf_space_get(&sending) < (uint32_t)length) k_sleep(K_MSEC(1));
-  const bool fits = ring_buf_space_get(&sending) >= (uint32_t)length;
-  if (fits) {
-    ring_buf_put(&sending, (const uint8_t *)line, length);
-    uart_irq_tx_enable(uart);
-  }
-  k_mutex_unlock(&lineLock);
-  return fits;
-}
-#endif
-
 void say(const char *format, ...) {
   va_list args;
   va_start(args, format);
-  sendLine(format, args, true);
+  k_mutex_lock(&lineLock, K_FOREVER);
+  const int length = vsnprintk(line, sizeof line, format, args);
+  sendFrame(dd::MSG_LOG, line, MIN(length, (int)sizeof line - 1), true);
+  k_mutex_unlock(&lineLock);
   va_end(args);
-}
-
-bool trySay(const char *format, ...) {
-  va_list args;
-  va_start(args, format);
-  const bool sent = sendLine(format, args, false);
-  va_end(args);
-  return sent;
 }
 
 void flushSerial() {

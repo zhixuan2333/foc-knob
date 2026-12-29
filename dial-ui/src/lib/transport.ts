@@ -23,7 +23,7 @@ export const DEFAULT_BAUD_RATE = 230400
 /** The Detent Dial board's own USB port (Espressif's vendor id), next to its HID reports. */
 export const KNOB_SERIAL_FILTER = {usbVendorId: 0x303a}
 
-/** foc-knob: a NUCLEO board (its ST-Link, by STMicroelectronics) with the firmware of zephyr/dial/. */
+/** foc-knob: a NUCLEO board (its ST-Link, by STMicroelectronics) with the firmware of zephyr/. */
 export const FOC_KNOB_SERIAL_FILTER = {usbVendorId: 0x0483}
 export const FOC_KNOB_BAUD_RATE = 921600
 

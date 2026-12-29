@@ -17,7 +17,6 @@ static const uint32_t PERIOD = CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC / PWM_HZ;
 
 static int32_t middle[3], swing[3];  // compare values, for the sound
 static int32_t rest[3];              // what rounding left over goes into the next period: less noise
-static uint32_t interrupts = 0, interruptCycles = 0, longestInterrupt = 0;
 
 // The very first thing after reset: hold the motor outputs off.
 static int holdOutputsOff() {
@@ -41,7 +40,6 @@ static inline void setCompare(const int32_t *d) {
 
 // Runs at the start of every PWM period while there is sound. The values count from the next period.
 ISR_DIRECT_DECLARE(soundIsr) {
-  const uint32_t t0 = DWT->CYCCNT;
   LL_TIM_ClearFlag_UPDATE(TIM1);
   const int32_t s = soundSample();
   int32_t next[3];
@@ -51,25 +49,10 @@ ISR_DIRECT_DECLARE(soundIsr) {
     next[i] = middle[i] + (exact >> 15);
   }
   setCompare(next);
-  const uint32_t took = DWT->CYCCNT - t0;
-  if (took > longestInterrupt) longestInterrupt = took;
-  interruptCycles += took;
-  interrupts++;
   return 0;
 }
 
-InterruptTime soundInterruptTime() {
-  const unsigned int key = irq_lock();
-  const float perUs = CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC / 1000000.0f;
-  const InterruptTime t = {interrupts ? interruptCycles / perUs / interrupts : 0.0f, longestInterrupt / perUs};
-  interrupts = interruptCycles = longestInterrupt = 0;
-  irq_unlock(key);
-  return t;
-}
-
 void driverInit() {
-  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;  // the cycle counter
-  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
   LL_APB2_GRP1_EnableClock(LL_APB2_GRP1_PERIPH_TIM1);
   LL_AHB1_GRP1_EnableClock(LL_AHB1_GRP1_PERIPH_GPIOA);
   LL_TIM_SetAutoReload(TIM1, PERIOD - 1);

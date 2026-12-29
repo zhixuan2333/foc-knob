@@ -2,9 +2,8 @@
 
 手持ちの部品だけで SmartKnob 風の触覚ダイヤルを作る。
 
-- 段階1: センサなし。磁界を固定して 1回転7クリック (`h`)
-- 段階2: MT6701 の角度を1秒に2000回読み、クリック、端の壁、バネ戻りをソフトで作る (`k`)。力の計算は `include/knob.h`
-- ファームは Zephyr (`zephyr/`)
+- MT6701 の角度を1秒に2000回読み、クリック、端の壁、バネ戻りをソフトで作る
+- ファームは Zephyr (`zephyr/`)。力の計算は Detent Dial のエンジン (`third_party/detent-dial/`)
 - 遊びと Mac 連携は画面 (`dial-ui/`) から。命令の取り決めは [docs/PROTOCOL.md](docs/PROTOCOL.md)
 - データシートと商品写真は他社のものなので入れていない。一覧と入手先は [docs/README.md](docs/README.md)
 
@@ -151,11 +150,11 @@
 
 - 積層 0.2mm、壁4周、向きはそのまま、サポートなし。猫は 4mm のブリムを付ける。猫は中に 19mm のブリッジがある
 - 盤の字は `rotor_mount.py` の `LABELS` を変える (2〜12個)
-- ねじの緩みは未確認。何か載せたまま全速 (`f`、`v`) を使わない
+- ねじの緩みは未確認。何か載せたまま速く回さない
 - 新しく載せるものは `rotor_mount.py` の `cup()` の上に作れば、同じハブに付く
 - 猫は[Maxwell the cat (Dingus)](https://sketchfab.com/3d-models/none-2ca7f3c1957847d6a145fc35de9046b0) (alwayshasbean、[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) を見て形を起こしたもの。`cad/ref/` の画像も同じ作品。字は Yusei Magic (OFL、`cad/fonts/`)
 
-台からモーター、上に載せるものまでの全体は `full_assembly.py` で作る。`full_cat.step`、`full_roulette.step` (筒の台)、`full_cat_sound_box.step`、`full_roulette_sound_box.step`、`full_knob_sound_box.step` (音響箱)、4つを並べた `full_all.step`。
+台からモーター、上に載せるものまでの全体は `full_assembly.py` で作る。大きいのでリポジトリには入れていない。`full_cat.step`、`full_roulette.step` (筒の台)、`full_cat_sound_box.step`、`full_roulette_sound_box.step`、`full_knob_sound_box.step` (音響箱)、4つを並べた `full_all.step`。
 
 ![全体](cad/full_assembly.png)
 
@@ -202,21 +201,19 @@ J1 の並びは同じ形の TZT モジュールの裏面の印字による。手
 
 ## 使い方
 
-    zephyr/build.sh dial flash        # 画面 (dial-ui/) 用。ふつうはこれ
-    zephyr/build.sh flash             # 元のファーム。画面なしで、キーボードで操作する
-    zephyr/build.sh any_motor flash   # 元のファームの、他のモーター、BR2804 用 (1.0V まで)。実機では未確認
+    zephyr/build.sh flash    # ビルドして書き込む
 
 Zephyr 4.5.1 は `~/zephyrproject`、コンパイラは `~/zephyr-sdk-1.0.1` にある。書き込んでも校正値は消えない。
 
-初回だけ校正する (画面の Device タブ。元のファームでは `c`)。モーターが約9秒、勝手に1往復するので触らない。結果はボードに保存される。磁石を挿し直したとき、モーターの線を入れ替えたときはやり直す。
+初回だけ校正する (画面の Device タブ)。モーターが約9秒、勝手に1往復するので触らない。結果はボードに保存される。磁石を挿し直したとき、モーターの線を入れ替えたときはやり直す。
 
 ### 画面で操作する (`dial-ui/`)
 
-橋本麦さんの [Detent Dial](https://github.com/baku89/detent-dial) の画面を、このダイヤルで動くようにしたもの。ファームは `dial` のほう。
+橋本麦さんの [Detent Dial](https://github.com/baku89/detent-dial) の画面を、このダイヤルで動くようにしたもの。
 
-書き込んだら `dial-ui/start.command` を開き、「Connect knob」で ST-Link のポートを選ぶ (Dia、Chrome、Edge)。どちらに書き換えても校正値は残る。12V が入っていると、つないでいなくてもモーターが効き始める。
+書き込んだら `dial-ui/start.command` を開き、「Connect knob」で ST-Link のポートを選ぶ (Dia、Chrome、Edge)。12V が入っていると、つないでいなくてもモーターが効き始める。
 
-- 感触のエンジンと通信は `third_party/detent-dial/`、このボードとのつなぎは `zephyr/dial/`
+- 感触のエンジンと通信は `third_party/detent-dial/`、このボードとのつなぎは `zephyr/src/link.h`
 - 足したもの: 「foc-knob」タブ (`dial-ui/src/ours/`)。モーターで鳴らす (用意した曲、音楽と MIDI のファイル、鍵盤)、Mac の音を出す、スクラッチ、Mac の音量、Apple Music のレコード、スクロール、時計、本物のタイマー、画面から動かす、動きの記録と再生、金庫破り、音の校正、スペクトログラム
 - Mac を動かす部分は `dial-ui/server.py` と `dial-ui/mac/`。スクロールには「アクセシビリティ」、Mac の音には録音の許可がいる。許可は `start.command` を動かすアプリ (ふつうはターミナル) に出す
 - センサーが黙ると、画面の上に赤い帯で「センサー反応なし」と出る (`dial-ui/src/ours/sensor.ts`)。ボードの制御回数が 2000 回/秒から約 2 回/秒に落ちるのを 1 秒ごとに見ている。戻ると黄色になり、「モーターを入れる」で再開
@@ -229,26 +226,7 @@ Zephyr 4.5.1 は `~/zephyrproject`、コンパイラは `~/zephyr-sdk-1.0.1` に
 - 音は 20kHz・16bit。マイクで測ると 250Hz〜9kHz が聞こえ、低音はほとんど出ない
 - 「音を校正する」の結果は `dial-ui/mac/motor-eq.json`。モーターの置き方を変えたらやり直す
 
-### キーボードで操作する (元のファームだけ)
-
-`screen /dev/cu.usbmodem* 921600` でつなぐ。終わるときは Ctrl+A、K。
-
-| 操作 | 動き |
-|---|---|
-| 青いボタンを短く / `k` | ダイヤルの入切 |
-| 青いボタンを長く / `n` | 次の感触 |
-| `1`〜`9`、`m0`〜`m33` | 感触を選ぶ (`include/knob.h` の並び順、`m33` は画面で作った感触) |
-| `+` `-` / `[` `]` | 強さ / 震えを抑える量 |
-| `h` / `r` | センサなしの7クリック / 低速回転 (配線の確認用) |
-| `f` / `v` | 全速テスト (データを表示) / 撮影用に全速で正転と逆転。触らない |
-| `a` / `t` | 角度表示 / センサの5秒テスト |
-| `0` / `?` | 停止 / 状態表示 |
-
-制御の計算はパソコンでも試せる (模型のモーターで、慣性と摩擦は実測、インダクタンスは推定)。
-
-    c++ -std=c++17 -O2 -DV_LIMIT_VOLTS=5.8f -Iinclude test/sim.cpp -o /tmp/knob_sim && /tmp/knob_sim
-
-### 実測値 (2026-12-28、12.2V、`data/`)
+### 実測値 (2026-12-28、12.2V)
 
 - 最高 1224rpm (逆転 1233rpm)
 - 相間 1V あたり約98rpm。100KV の表記どおりで、店の試験値 (1637rpm) は出ない
@@ -262,17 +240,17 @@ Zephyr 4.5.1 は `~/zephyrproject`、コンパイラは `~/zephyr-sdk-1.0.1` に
 
 ### センサの読み落とし
 
-`t` は PWM を動かしたまま (出力は切) 5秒間全速で読む。軸を止めて使う。正常なら `dropped` は約 0.15%、`lost after retries` は 0。
+PWM を動かしたまま (出力は切) 5秒間全速で読んだとき、失敗は約 0.15%、読み直しても取れなかったものは 0。
 
 - モーターの PWM (PA8〜PA10) がセンサの線に漏れる。初期設定だと約1%が失敗し、同じくらいの割合で値が化けた。PWM を止めると 0
 - 対策: PWM の立ち上がりを遅くする、読み直す、急に飛んだ値は2回一致したときだけ使う、出力オフ中は PWM を止める
 - センサの線はモーターの線と J1 / J2 から離す
-- `dropped` が急に増えたら、はんだと線の接触を疑う
+- 画面に「センサー反応なし」が出たら、はんだと線の接触を疑う
 
 ## 保護
 
-電源が 8〜14V の外、ドライバ約70℃超、DIAG 異常、5分間操作なし (メトロノームは1時間、曲を鳴らしている間は切らない)、角度が 10ms 読めない、休みなく同じ向きに4回転 (校正間違いの疑い) のどれかで出力を切る。ファームが固まったときは、ウォッチドッグが再起動して出力を切る。
-MiToot 用のファームでキットの BR2804 を回さない (抵抗が小さく、過電流保護に頼ることになる)。
+電源が 8〜14V の外、ドライバ約70℃超、DIAG 異常、5分間操作なし、角度が 10ms 読めない、休みなく同じ向きに4回転 (校正間違いの疑い) のどれかで出力を切る。ファームが固まったときは、ウォッチドッグが再起動して出力を切る。
+キットの BR2804 をこのまま回さない (抵抗が小さく、過電流保護に頼ることになる)。電圧の上限はどれも MiToot 2804 用。
 
 ## あとでやること
 
