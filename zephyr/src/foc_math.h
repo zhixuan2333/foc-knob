@@ -8,6 +8,8 @@
 constexpr float V_LIMIT = 5.8f;
 constexpr float V_START = 5.0f;
 
+constexpr float MOTOR_KE = 0.056f;  // volts per rad/s, measured (README.md)
+
 constexpr float PI_F = 3.14159265f;
 constexpr float DEG = PI_F / 180.0f;
 
@@ -71,6 +73,20 @@ inline float electricalAngle(const Calibration &c, float mech) {
 // The field angle that pushes hardest in the direction of `volts`.
 inline float pushAngle(const Calibration &c, float mech, float volts) {
   return electricalAngle(c, mech) + (volts >= 0.0f ? c.dir : -c.dir) * 0.5f * PI_F;
+}
+
+// Turning as fast as the motor can (about 125 rad/s from 12 V). The engine is made for feels: it stops at 40 rad/s
+// and its V_LIMIT leaves nothing over the voltage the turning motor makes itself. Here only what is left after that
+// voltage is limited, because that is what drives the current: a hand can still hold it.
+constexpr float FAST_SPEED = 40.0f;      // rad/s, a drive above this is ours
+constexpr float FAST_SPEED_MAX = 105.0f;
+constexpr float FAST_PUSH = 2.0f;        // volts
+constexpr float FAST_LATE_S = 0.0007f;   // from reading the angle to the current: the field has to be ahead
+inline float fastVolts(float target, float velocity, float vbus) {
+  target = clampf(target, -FAST_SPEED_MAX, FAST_SPEED_MAX);
+  const float volts = MOTOR_KE * velocity + (target > 0.0f ? 0.3f : -0.3f) + 0.15f * (target - velocity);
+  const float made = MOTOR_KE * velocity;
+  return clampf(clampf(volts, made - FAST_PUSH, made + FAST_PUSH), -0.56f * vbus, 0.56f * vbus);
 }
 
 // Collects (field angle, shaft angle) pairs while the field drags the rotor round.

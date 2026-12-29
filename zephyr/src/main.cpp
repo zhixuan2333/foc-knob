@@ -48,9 +48,9 @@ static float heat = 0.0f;
 // from zero, where the driver's dead time bends and swallows quiet sound: measured, a tone at 5 % came out 12
 // to 17 dB too soft and with harmonics at about -12 dB; with 2 V it is right and they are at about -30 dB.
 static const float SOUND_BIAS = 2.0f;    // volts
-static const float MOTOR_KE = 0.056f;    // volts per rad/s, measured (README.md)
 static const float BIAS_S = 0.03f;       // comes and goes slowly, against clicks
 static float bias = 0.0f;
+static bool fast = false;              // the page wants more than the engine can do: fastVolts()
 static double asleepAt = 0.0;
 static bool asleep = false;            // nobody was there for a while; turning wakes it
 static const char *fault = nullptr;    // stays off until somebody uses the page or the button
@@ -98,15 +98,15 @@ static void fail(const char *why) {  // with the lock held
 
 // The motor drives itself round when the calibration is wrong. Fingers have to let go and grip again.
 static bool runsAway(float delta, float velocity, float dt) {
-  static float travel = 0.0f, pause = 0.0f, fast = 0.0f;
+  static float travel = 0.0f, pause = 0.0f, over = 0.0f;
   const dd::ProfileHeader &h = engine.profile().h;
-  fast = fabsf(velocity) > SPEED_MAX ? fast + dt : 0.0f;
+  over = fabsf(velocity) > (fast ? 1.4f * FAST_SPEED_MAX : SPEED_MAX) ? over + dt : 0.0f;
   pause = fabsf(velocity) < 1.0f ? pause + dt : 0.0f;
   const bool meantTo = h.drive_speed != 0.0f || h.fly_engage > 0.0f || h.inertia > 0.0f || h.assist > 0.0f ||
                        fabsf(torque) < 0.02f;
   travel = pause > 0.03f || meantTo ? 0.0f : travel + delta;
-  if (fast < 0.5f && fabsf(travel) < 4 * 2 * PI_F) return false;
-  travel = fast = 0.0f;
+  if (over < 0.5f && fabsf(travel) < 4 * 2 * PI_F) return false;
+  travel = over = 0.0f;
   return true;
 }
 
@@ -158,18 +158,25 @@ static void tick(uint32_t t0) {
   torque = wanted;
   state.softStart = fminf(state.softStart + 2.0f * dt, 1.0f);
   const float ease = heat > VOLTS_NONSTOP * VOLTS_NONSTOP ? VOLTS_NONSTOP / sqrtf(heat) : 1.0f;
-  const float volts = clampf(wanted * VOLTS_FULL, -V_LIMIT, V_LIMIT) * state.softStart * ease;
+  const float target = engine.profile().h.drive_speed;
+  fast = fabsf(target) > FAST_SPEED;
+  const float volts = (fast ? fastVolts(target, velocity, vbus) : clampf(wanted * VOLTS_FULL, -V_LIMIT, V_LIMIT)) *
+                      state.softStart * ease;
+  if (fast) torque = clampf((volts - MOTOR_KE * velocity) / VOLTS_FULL, -1.0f, 1.0f);
   const float room = fminf(SOUND_VOLTS * state.softStart * ease, fmaxf(V_LIMIT, SOUND_VOLTS) - fabsf(volts));
   const float sound = clampf(nextSound(), 0.0f, fminf(room, SOUND_REACH * vbus - fabsf(volts)));
   const float soundNow = sound * soundLevel();
   bias += ((sound > 0.0f ? SOUND_BIAS * state.softStart : 0.0f) - bias) * dt / (BIAS_S + dt);
   if (sound <= 0.0f && bias < 0.01f) bias = 0.0f;
-  heat += (volts * volts + soundNow * soundNow + bias * bias - heat) * dt / HEAT_S;
+  // What heats the coils is what is left after the voltage the turning motor makes itself.
+  const float push = volts - MOTOR_KE * velocity;
+  heat += (push * push + soundNow * soundNow + bias * bias - heat) * dt / HEAT_S;
   if (runsAway(delta, velocity, dt)) {
     fail("the motor keeps driving itself round, calibrate again");
     return;
   }
-  const Phases one = fullRangeDuties(1.0f, wrapPi(pushAngle(state.calibration, mech, 1.0f)), vbus);
+  const float ahead = fast ? mech + velocity * FAST_LATE_S : mech;
+  const Phases one = fullRangeDuties(1.0f, wrapPi(pushAngle(state.calibration, ahead, 1.0f)), vbus);
   const auto duties = [&one](float v) {
     return Phases{0.5f + v * (one.u - 0.5f), 0.5f + v * (one.v - 0.5f), 0.5f + v * (one.w - 0.5f)};
   };

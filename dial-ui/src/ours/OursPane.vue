@@ -75,15 +75,19 @@ const macLevel = {get: () => ask<number | null>('volume'), set: (v: number) => v
 
 const rpm = ref(load('rpm', 33))
 const spinBack = ref(load('spinBack', false))
+const FAST = 1000 // rpm. From 12 V the motor ends at some 1200
+const fast = ref(false)
 const spin = {rpm: 33}
-watch([rpm, spinBack], () => {
-	spin.rpm = spinBack.value ? -rpm.value : rpm.value
+watch([rpm, spinBack, fast], () => {
+	const speed = fast.value ? FAST : rpm.value
+	spin.rpm = spinBack.value ? -speed : speed
 	save('rpm', rpm.value)
 	save('spinBack', spinBack.value)
 }, {immediate: true})
-function toggleSpin() {
-	if (on('回転')) selectPreset(presets.find(q => q.name === 'Normal')!)
-	else playGuest('回転', io => spinFeel(io, spin))
+function toggleSpin(quick: boolean) {
+	if (on('回転') && fast.value === quick) return selectPreset(presets.find(q => q.name === 'Normal')!)
+	fast.value = quick
+	if (!on('回転')) playGuest('回転', io => spinFeel(io, spin))
 }
 
 const scrollAllowed = ref(true)
@@ -241,7 +245,10 @@ async function measure() {
 				<InputButton label="ダイヤルで変える" icon="mdi:knob" :subtle="!on('モーターの音量')" @click="playGuest('モーターの音量', io => volumeFeel(io, motorLevel, 200))" />
 			</Parameter>
 			<Parameter label="回しながら" hint="曲や Mac の音を鳴らしたまま回り続ける。手で押さえると止まり、離すとまた回る">
-				<InputButton id="ours-spin" :label="on('回転') ? '回転を止める' : '回す'" :icon="on('回転') ? 'mdi:stop' : 'mdi:rotate-right'" :subtle="!on('回転')" @click="toggleSpin" />
+				<InputButton id="ours-spin" :label="on('回転') && !fast ? '回転を止める' : '回す'" :icon="on('回転') && !fast ? 'mdi:stop' : 'mdi:rotate-right'" :subtle="!on('回転') || fast" @click="toggleSpin(false)" />
+			</Parameter>
+			<Parameter label="爆速" :hint="`1 秒に約 ${Math.round(FAST / 60)} 回転。針や飾りは外してから。手や髪、線を近づけない`">
+				<InputButton id="ours-fast" :label="on('回転') && fast ? '止める' : `爆速で回す (${FAST} rpm)`" :icon="on('回転') && fast ? 'mdi:stop' : 'mdi:fan'" :subtle="!on('回転') || !fast" @click="toggleSpin(true)" />
 			</Parameter>
 			<Parameter label="回る速さ">
 				<InputNumber id="ours-rpm" v-model="rpm" :min="5" :max="120" :step="1" :precision="0" suffix=" rpm" clamp-min clamp-max />

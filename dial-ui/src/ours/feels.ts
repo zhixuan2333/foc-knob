@@ -150,7 +150,7 @@ export interface Deck {
 }
 // 0.12 was not enough to start this motor out of standstill, 0.16 is.
 const platter = (speed: number, first: boolean, pull = 0.2) =>
-	makeProfile({initialAngle: first ? 0 : NaN, driveSpeed: speed, driveTorque: speed ? pull : 0, flyCoupling: 0.1, viscous: 0.005})
+	makeProfile({initialAngle: first ? 0 : NaN, driveSpeed: speed, driveTorque: speed ? pull : 0, flyCoupling: 0.1, viscous: Math.abs(speed) > 20 ? 0 : 0.005}) // fast, it would only brake
 export function scratchFeel(io: ToyIO, deck: Deck): Toy {
 	let speed = NaN
 	let last = -Infinity

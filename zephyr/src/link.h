@@ -133,6 +133,7 @@ class Link {
     s.profile_id = engine_.profile().h.profile_id;
     s.triggers = engine_.triggers();
     s.hand = engine_.hand();
+    if (fabsf(engine_.profile().h.drive_speed) > FAST_SPEED) s.flags &= ~dd::SF_RUNAWAY;  // meant to be fast
     board_.unlock();
     if (board_.calibrated()) s.flags |= dd::SF_CALIBRATED;
     if (pressed_) s.flags |= dd::SF_PRESSED;
